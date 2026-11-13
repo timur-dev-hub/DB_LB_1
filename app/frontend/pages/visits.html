@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="ua">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fit Admin</title>
+
+    <link rel="stylesheet" href="/static/clients.css">
+
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <h1>Fit Admin</h1>
+      <a href="/clients" id="sub" class="href">Список клієнтів</a>
+      <a href="/visits" class="href">Список відвідувань</a>
+      <a href="/subscriptions" class="href">Список абониментів</a>
+      <a href="/summary" class="href">Клієнти та їх абонементи</a>
+
+    </div>
+
+    <nav>
+        <button id="add-client" class="btn-add">
+            + Додати відвідування
+        </button>
+    </nav>
+</header>
+
+
+<div class="container">
+
+    <h1>Список відвідувань</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>ID абонименту</th>
+                <th>Дата відвідування</th>
+            </tr>
+        </thead>
+
+        <tbody id="clients-table">
+        </tbody>
+    </table>
+
+
+
+</div>
+
+
+    </main>
+</body>
+
+
+
+
+<dialog id="client-modal">
+    <h2>Нове відвідування</h2>
+
+    <form id="client-form">
+        <label>ID абонименту</label>
+        <input type="text" name="subscription_id" required>
+
+        <div class="form-actions">
+            <button type="button" id="close-modal">
+                Отмена
+            </button>
+
+            <button type="submit">
+                Сохранить
+            </button>
+        </div>
+    </form>
+
+</dialog>
+<script src="/static/visits.js"></script>
+</html>

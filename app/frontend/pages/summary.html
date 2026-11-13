@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="ua">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fit Admin</title>
+
+    <link rel="stylesheet" href="/static/clients.css">
+
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <h1>Fit Admin</h1>
+      <a href="/clients" id="sub" class="href">Список клієнтів</a>
+      <a href="/visits" class="href">Список відвідувань</a>
+      <a href="/subscriptions" class="href">Список абониментів</a>
+      <a href="/summary" class="href">Клієнти та їх абонементи</a>
+
+
+    </div>
+
+</header>
+
+<div class="container">
+    <h1>Клиенты и их абонементы</h1>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Клиент</th>
+            <th>Телефон</th>
+            <th>Email</th>
+            <th>Абонемент</th>
+            <th>Начало</th>
+            <th>Окончание</th>
+            <th>Цена</th>
+            <th>Количество визитов</th>
+        </tr>
+        </thead>
+
+        <tbody id="summary-table"></tbody>
+    </table>
+</div>
+
+<script src="/static/summary.js"></script>
+</body>
+</html>
