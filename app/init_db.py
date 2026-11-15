@@ -73,6 +73,7 @@ VALUES
     (3, '2026-06-02 18:10:32'),
     (4, '2026-01-03 12:58:11'),
     (5, '2026-11-04 15:15:10');
+    
 """
 
 
@@ -126,4 +127,7 @@ if __name__ == "__main__":
     elif sys.argv[1] == "--test-entries":
         asyncio.run(add_test_entries())
     elif sys.argv[1] == "--help" or sys.argv[1] == "-h":
-        print("--init create tables\n--drop delete tables\n--test-entries add test entries\n-h --help show help")
+        print("--init            create tables\n"
+              "--drop            delete tables\n"
+              "--test-entries    add test entries\n"
+              "-h --help         show help")

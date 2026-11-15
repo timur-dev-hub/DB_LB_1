@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -19,7 +19,7 @@ app.add_middleware(
 
 @app.get("/")
 async def root():
-    return {"status": "ok"}
+    return RedirectResponse(url="/clients")
 
 
 BASE_DIR = pathlib.Path(__file__).resolve().parent
@@ -45,6 +45,7 @@ async def clients():
 @app.get("/subscriptions")
 async def subscriptions():
     return FileResponse(FRONTEND_DIR / "pages" / "subscriptions.html")
+
 
 @app.get("/summary")
 async def summary():

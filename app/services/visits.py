@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from sqlalchemy.exc import IntegrityError, DataError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import Select
 
@@ -7,7 +8,7 @@ from sqlalchemy import Select
 from app.database.models.subscriptions import Subscription
 from app.database.models.visits import Visit
 
-from app.core.exeption import NotFound
+from app.core.exeption import NotFound, ConstraintViolationError
 
 from app.database.crud.subscription import db_get_subscription
 from app.database.crud.visits import db_add_visit, db_get_visits
@@ -30,8 +31,12 @@ async def add_visit(session: AsyncSession, subscription_id: int):
 
         await db_add_visit(session, visit)
 
-    except Exception as e:
-        raise e
+    except (IntegrityError, DataError) as error:
+        await session.rollback()
+        raise ConstraintViolationError from error
+    except Exception:
+        await session.rollback()
+        raise
 
 
 async def get_visits(session: AsyncSession):

@@ -9,9 +9,8 @@ async def db_add_visit(session: AsyncSession, visit: Visit):
     try:
         session.add(visit)
         await session.commit()
-    except Exception as e:
-        await session.rollback()
-        raise e
+    except Exception:
+        raise
 
 async def db_get_visits(session: AsyncSession):
     try:

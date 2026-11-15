@@ -12,7 +12,7 @@ from app.services.clients import add_client, get_clients, get_clients_full_info
 from app.services.subscriptions import get_subscriptions, add_subscription
 from app.services.visits import add_visit, get_visits
 
-from app.core.exeption import NotFound
+from app.core.exeption import NotFound, ConstraintViolationError
 
 router = APIRouter()
 
@@ -28,7 +28,9 @@ async def clients_get(session: AsyncSession = Depends(get_db)):
 
     except Exception as error:
         print("Error GET-[api/clients]:", str(error))
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
 
 @router.post("/clients", status_code=status.HTTP_201_CREATED)
 async def get_client(
@@ -37,9 +39,12 @@ async def get_client(
 ):
     try:
         await add_client(session, client_data)
+
+    except ConstraintViolationError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT)
     except Exception as error:
         print("Error POST-[api/clients]:", str(error))
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 
@@ -53,7 +58,7 @@ async def subscriptions_get(session: AsyncSession = Depends(get_db)):
 
     except Exception as error:
         print("Error GET-[api/subscriptions]:", str(error))
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 
@@ -70,9 +75,12 @@ async def get_client(
     except NotFound:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
 
+    except ConstraintViolationError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT)
+
     except Exception as error:
         print("Error POST-[api/subscriptions]:", str(error))
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 
@@ -87,10 +95,11 @@ async def get_client(
 
     except NotFound:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-
+    except ConstraintViolationError:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT)
     except Exception as error:
         print("Error POST-[api/visits]:", str(error))
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 
@@ -102,7 +111,7 @@ async def visits_get(session: AsyncSession = Depends(get_db)):
 
     except Exception as error:
         print("Error GET-[api/visits]:", str(error))
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 
@@ -130,13 +139,12 @@ async def visits_get(session: AsyncSession = Depends(get_db)):
                     "end_date": subscription.end_date,
                     "purchase_price": subscription.purchase_price,
                 },
-                "visits_count": visits_count,
             }
-            for client, subscription, visits_count in rows
+            for client, subscription in rows
         ]
 
     except Exception as error:
         print("Error GET-[api/clients-summary]:", str(error))
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
