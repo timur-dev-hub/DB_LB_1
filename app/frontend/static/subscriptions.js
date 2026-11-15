@@ -1,106 +1,128 @@
 
-async function loadClients() {
+async function loadSubscriptions() {
     const response = await fetch("http://localhost:8000/api/subscriptions");
 
     if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
+        const errorMessages = {
+            422: "Некоректні дані",
+            404: "Запитувані дані не знайдено",
+            500: "Помилка на стороні сервера"
+        };
+        if (errorMessages[response.status]) {
+            alert(errorMessages[response.status]);
+        }
+        const error = new Error(`HTTP error: ${response.status}`);
+        error.status = response.status;
+        throw error;
     }
 
-    const clients = await response.json();
-    const tbody = document.getElementById("clients-table");
+    const subscriptions = await response.json();
+    const tableBody = document.getElementById("clients-table");
 
-    tbody.innerHTML = "";
+    tableBody.innerHTML = "";
 
-    clients.forEach(client => {
+    subscriptions.forEach(subscription => {
         const row = document.createElement("tr");
-        const start_date = new Date(client.start_date);
+        const startDate = new Date(subscription.start_date);
 
-        const start_date_formatted = start_date.toLocaleString("uk-UA", {
+        const formattedStartDate = startDate.toLocaleString("uk-UA", {
             day: "2-digit",
             month: "2-digit",
             year: "numeric",
         });
 
 
-        const end_date = new Date(client.end_date);
+        const endDate = new Date(subscription.end_date);
 
-        const end_date_formatted = end_date.toLocaleString("uk-UA", {
+        const formattedEndDate = endDate.toLocaleString("uk-UA", {
             day: "2-digit",
             month: "2-digit",
             year: "numeric",
         });
 
 
-        const values = [
-            client.id,
-            client.client_id,
-            start_date_formatted,
-            end_date_formatted,
-            client.purchase_price
+        const rowValues = [
+            subscription.id,
+            subscription.client_id,
+            formattedStartDate,
+            formattedEndDate,
+            subscription.purchase_price
         ];
 
-        values.forEach(value => {
-            const td = document.createElement("td");
-            td.textContent = value ?? "";
-            row.appendChild(td);
+        rowValues.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value ?? "";
+            row.appendChild(cell);
         });
 
-        tbody.appendChild(row);
+        tableBody.appendChild(row);
     });
 }
 
 
-const modal = document.getElementById("client-modal");
-const addButton = document.getElementById("add-client");
-const closeButton = document.getElementById("close-modal");
+const subscriptionModal = document.getElementById("client-modal");
+const addSubscriptionButton = document.getElementById("add-client");
+const closeSubscriptionButton = document.getElementById("close-modal");
 
-addButton.addEventListener("click", () => {
-    modal.showModal();
+addSubscriptionButton.addEventListener("click", () => {
+    subscriptionModal.showModal();
 });
 
-closeButton.addEventListener("click", () => {
-    modal.close();
+closeSubscriptionButton.addEventListener("click", () => {
+    subscriptionModal.close();
 });
 
 
 
-const form = document.getElementById("client-form");
+const subscriptionForm = document.getElementById("client-form");
 
 
-async function CreateClient(data) {
+async function createSubscription(subscriptionData) {
     const response = await fetch("http://localhost:8000/api/subscriptions", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(subscriptionData)
     });
 
     if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
+        const errorMessages = {
+            422: "Некоректні дані",
+            404: "Запитувані дані не знайдено",
+            500: "Помилка на стороні сервера"
+        };
+        if (errorMessages[response.status]) {
+            alert(errorMessages[response.status]);
+        }
+        const error = new Error(`HTTP error: ${response.status}`);
+        error.status = response.status;
+        throw error;
     }
 
     return await response.json();
 }
 
-form.addEventListener("submit", async (event) => {
+subscriptionForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const formData = new FormData(form);
-    const data = Object.fromEntries(formData.entries());
+    const formData = new FormData(subscriptionForm);
+    const subscriptionData = Object.fromEntries(formData.entries());
     try {
-        await CreateClient(data);
+        await createSubscription(subscriptionData);
 
-        modal.close();
-        form.reset();
+        subscriptionModal.close();
+        subscriptionForm.reset();
 
-        await loadClients();
+        await loadSubscriptions();
 
     } catch (error) {
-        alert("Клиент не найден");
+        if (![422, 404, 500].includes(error.status)) {
+            alert("Клиент не найден");
+        }
     }
 });
 
 
 
-loadClients().catch(console.error);
+loadSubscriptions().catch(console.error);

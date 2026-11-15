@@ -16,7 +16,7 @@
         <h1>Fit Admin</h1>
       <a href="/clients" id="sub" class="href">Список клієнтів</a>
       <a href="/visits" class="href">Список відвідувань</a>
-      <a href="/subscriptions" class="href">Список абониментів</a>
+      <a href="/subscriptions" class="href">Список абонементів</a>
       <a href="/summary" class="href">Клієнти та їх абонементи</a>
 
 
@@ -33,18 +33,18 @@
 
 <div class="container">
 
-    <h1>Список клиентов</h1>
+    <h1>Список клієнтів</h1>
 
     <table>
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Имя</th>
-                <th>Фамилия</th>
+                <th>Ім’я</th>
+                <th>Прізвище</th>
                 <th>Номер</th>
-                <th>Почта</th>
-                <th>Дата рождения</th>
-                <th>Дата регистрации</th>
+                <th>Електронна пошта</th>
+                <th>Дата народження</th>
+                <th>Дата реєстрації</th>
             </tr>
         </thead>
 
@@ -64,31 +64,31 @@
 
 
 <dialog id="client-modal">
-    <h2>Новый клиент</h2>
+    <h2>Новий клієнт</h2>
 
     <form id="client-form">
-        <label>Имя</label>
+        <label>Ім’я</label>
         <input type="text" name="name" required>
 
-        <label>Фамилия</label>
+        <label>Прізвище</label>
         <input type="text" name="surname" required>
 
         <label>Телефон</label>
         <input type="tel" name="phone" required>
 
-        <label>Почта (не обязательное поле)</label>
+        <label>Електронна пошта (необов’язкове поле)</label>
         <input type="email" name="email">
 
-        <label>Дата рождения</label>
+        <label>Дата народження</label>
         <input type="date" name="date_of_birth" required>
 
         <div class="form-actions">
             <button type="button" id="close-modal">
-                Отмена
+                Скасувати
             </button>
 
             <button type="submit">
-                Сохранить
+                Зберегти
             </button>
         </div>
     </form>

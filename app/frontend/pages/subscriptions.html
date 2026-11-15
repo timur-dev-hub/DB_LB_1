@@ -16,7 +16,7 @@
         <h1>Fit Admin</h1>
       <a href="/clients" id="sub" class="href">Список клієнтів</a>
       <a href="/visits" class="href">Список відвідувань</a>
-      <a href="/subscriptions" class="href">Список абониментів</a>
+      <a href="/subscriptions" class="href">Список абонементів</a>
       <a href="/summary" class="href">Клієнти та їх абонементи</a>
 
 
@@ -24,7 +24,7 @@
 
     <nav>
         <button id="add-client" class="btn-add">
-            + Додати абонімент
+            + Додати абонемент
         </button>
     </nav>
 </header>
@@ -32,7 +32,7 @@
 
 <div class="container">
 
-    <h1>Список абонимантів</h1>
+    <h1>Список абонементів</h1>
 
     <table>
         <thead>
@@ -40,7 +40,7 @@
                 <th>ID</th>
                 <th>ID клієнта</th>
                 <th>Дата початку</th>
-                <th>Дата кінця</th>
+                <th>Дата закінчення</th>
                 <th>Ціна (грн)</th>
             </tr>
         </thead>
@@ -61,14 +61,14 @@
 
 
 <dialog id="client-modal">
-    <h2>Абонімент</h2>
+    <h2>Абонемент</h2>
 
     <form id="client-form">
 
-        <label>Номер телефона клієнта</label>
+        <label>Номер телефону клієнта</label>
         <input type="tel" name="phone" required>
 
-        <label>Кількість днів дій абонименту </label>
+        <label>Кількість днів дії абонемента </label>
         <input type="text" name="number_of_days" required>
 
         <label>Ціна</label>
@@ -76,11 +76,11 @@
 
         <div class="form-actions">
             <button type="button" id="close-modal">
-                Отмена
+                Скасувати
             </button>
 
             <button type="submit">
-                Сохранить
+                Зберегти
             </button>
         </div>
     </form>

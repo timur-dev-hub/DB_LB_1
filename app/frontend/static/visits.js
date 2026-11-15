@@ -1,23 +1,33 @@
 
-async function loadClients() {
+async function loadVisits() {
     const response = await fetch("http://localhost:8000/api/visits");
 
     if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
+        const errorMessages = {
+            422: "Некоректні дані",
+            404: "Запитувані дані не знайдено",
+            500: "Помилка на стороні сервера"
+        };
+        if (errorMessages[response.status]) {
+            alert(errorMessages[response.status]);
+        }
+        const error = new Error(`HTTP error: ${response.status}`);
+        error.status = response.status;
+        throw error;
     }
 
-    const clients = await response.json();
-    const tbody = document.getElementById("clients-table");
+    const visits = await response.json();
+    const tableBody = document.getElementById("clients-table");
 
-    tbody.innerHTML = "";
+    tableBody.innerHTML = "";
 
-    clients.forEach(client => {
+    visits.forEach(visit => {
 
         const row = document.createElement("tr");
 
-        const date = new Date(client.visited_at);
+        const visitedAt = new Date(visit.visited_at);
 
-        const formatted = date.toLocaleString("uk-UA", {
+        const formattedVisitedAt = visitedAt.toLocaleString("uk-UA", {
             day: "2-digit",
             month: "2-digit",
             year: "numeric",
@@ -25,74 +35,86 @@ async function loadClients() {
             minute: "2-digit"
         });
 
-        const values = [
-            client.id,
-            client.subscription_id,
-            formatted
+        const rowValues = [
+            visit.id,
+            visit.subscription_id,
+            formattedVisitedAt
         ];
 
-        values.forEach(value => {
-            const td = document.createElement("td");
-            td.textContent = value ?? "";
-            row.appendChild(td);
+        rowValues.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value ?? "";
+            row.appendChild(cell);
         });
 
-        tbody.appendChild(row);
+        tableBody.appendChild(row);
     });
 }
 
 
-const modal = document.getElementById("client-modal");
-const addButton = document.getElementById("add-client");
-const closeButton = document.getElementById("close-modal");
+const visitModal = document.getElementById("client-modal");
+const addVisitButton = document.getElementById("add-client");
+const closeVisitButton = document.getElementById("close-modal");
 
-addButton.addEventListener("click", () => {
-    modal.showModal();
+addVisitButton.addEventListener("click", () => {
+    visitModal.showModal();
 });
 
-closeButton.addEventListener("click", () => {
-    modal.close();
+closeVisitButton.addEventListener("click", () => {
+    visitModal.close();
 });
 
 
 
-const form = document.getElementById("client-form");
+const visitForm = document.getElementById("client-form");
 
 
-async function CreateClient(data) {
+async function createVisit(visitData) {
     const response = await fetch("http://localhost:8000/api/visits", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(visitData)
     });
 
     if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
+        const errorMessages = {
+            422: "Некоректні дані",
+            404: "Запитувані дані не знайдено",
+            500: "Помилка на стороні сервера"
+        };
+        if (errorMessages[response.status]) {
+            alert(errorMessages[response.status]);
+        }
+        const error = new Error(`HTTP error: ${response.status}`);
+        error.status = response.status;
+        throw error;
     }
 
     return await response.json();
 }
 
-form.addEventListener("submit", async (event) => {
+visitForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const formData = new FormData(form);
-    const data = Object.fromEntries(formData.entries());
+    const formData = new FormData(visitForm);
+    const visitData = Object.fromEntries(formData.entries());
     try {
-        await CreateClient(data);
+        await createVisit(visitData);
 
-        modal.close();
-        form.reset();
+        visitModal.close();
+        visitForm.reset();
 
-        await loadClients();
+        await loadVisits();
 
     } catch (error) {
-        alert("Абонимент не найден");
+        if (![422, 404, 500].includes(error.status)) {
+            alert("Абонимент не найден");
+        }
     }
 });
 
 
 
-loadClients().catch(console.error);
+loadVisits().catch(console.error);

@@ -1,34 +1,33 @@
 async function loadSummary() {
     const response = await fetch("/api/clients-summary");
-    const data = await response.json();
+    const clientSummaries = await response.json();
 
-    const tbody = document.getElementById("summary-table");
-    tbody.innerHTML = "";
+    const tableBody = document.getElementById("summary-table");
+    tableBody.innerHTML = "";
 
-    data.forEach(item => {
-        const client = item.client;
-        const subscription = item.subscription;
+    clientSummaries.forEach(summaryItem => {
+        const client = summaryItem.client;
+        const subscription = summaryItem.subscription;
 
         const row = document.createElement("tr");
 
-        const values = [
+        const rowValues = [
             `${client.name} ${client.surname}`,
             client.phone,
             client.email || "—",
             `№ ${subscription.id}`,
             subscription.start_date,
             subscription.end_date,
-            subscription.purchase_price,
-            item.visits_count
+            subscription.purchase_price
         ];
 
-        values.forEach(value => {
+        rowValues.forEach(value => {
             const cell = document.createElement("td");
             cell.textContent = value;
             row.appendChild(cell);
         });
 
-        tbody.appendChild(row);
+        tableBody.appendChild(row);
     });
 }
 

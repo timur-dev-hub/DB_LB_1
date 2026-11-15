@@ -3,19 +3,29 @@ async function loadClients() {
     const response = await fetch("http://localhost:8000/api/clients");
 
     if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
+        const errorMessages = {
+            422: "Некоректні дані",
+            404: "Запитувані дані не знайдено",
+            500: "Помилка на стороні сервера"
+        };
+        if (errorMessages[response.status]) {
+            alert(errorMessages[response.status]);
+        }
+        const error = new Error(`HTTP error: ${response.status}`);
+        error.status = response.status;
+        throw error;
     }
 
     const clients = await response.json();
-    const tbody = document.getElementById("clients-table");
+    const tableBody = document.getElementById("clients-table");
 
-    tbody.innerHTML = "";
+    tableBody.innerHTML = "";
 
     clients.forEach(client => {
         const row = document.createElement("tr");
-        const date = new Date(client.created_at);
+        const createdAt = new Date(client.created_at);
 
-        const formatted = date.toLocaleString("uk-UA", {
+        const formattedCreatedAt = createdAt.toLocaleString("uk-UA", {
             day: "2-digit",
             month: "2-digit",
             year: "numeric",
@@ -23,79 +33,91 @@ async function loadClients() {
             minute: "2-digit"
         });
 
-        const values = [
+        const rowValues = [
             client.id,
             client.name,
             client.surname,
             client.phone,
             client.email || "—",
             client.date_of_birth,
-            formatted
+            formattedCreatedAt
         ];
 
-        values.forEach(value => {
-            const td = document.createElement("td");
-            td.textContent = value ?? "";
-            row.appendChild(td);
+        rowValues.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value ?? "";
+            row.appendChild(cell);
         });
 
-        tbody.appendChild(row);
+        tableBody.appendChild(row);
     });
 }
 
 
-const modal = document.getElementById("client-modal");
-const addButton = document.getElementById("add-client");
-const closeButton = document.getElementById("close-modal");
+const clientModal = document.getElementById("client-modal");
+const addClientButton = document.getElementById("add-client");
+const closeClientButton = document.getElementById("close-modal");
 
-addButton.addEventListener("click", () => {
-    modal.showModal();
+addClientButton.addEventListener("click", () => {
+    clientModal.showModal();
 });
 
-closeButton.addEventListener("click", () => {
-    modal.close();
+closeClientButton.addEventListener("click", () => {
+    clientModal.close();
 });
 
 
 
-const form = document.getElementById("client-form");
+const clientForm = document.getElementById("client-form");
 
 
-async function CreateClient(data) {
+async function createClient(clientData) {
     const response = await fetch("http://localhost:8000/api/clients", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(clientData)
     });
 
     if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
+        const errorMessages = {
+            422: "Некоректні дані",
+            404: "Запитувані дані не знайдено",
+            500: "Помилка на стороні сервера"
+        };
+        if (errorMessages[response.status]) {
+            alert(errorMessages[response.status]);
+        }
+        const error = new Error(`HTTP error: ${response.status}`);
+        error.status = response.status;
+        throw error;
     }
 
     return await response.json();
 }
 
-form.addEventListener("submit", async (event) => {
+clientForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const formData = new FormData(form);
-    const data = Object.fromEntries(formData.entries());
+    const formData = new FormData(clientForm);
+    const clientData = Object.fromEntries(formData.entries());
 
     try {
-        data.email = data.email?.trim() || null;
+        clientData.email = clientData.email?.trim() || null;
 
-        await CreateClient(data);
+        await createClient(clientData);
 
-        modal.close();
-        form.reset();
+        clientModal.close();
+        clientForm.reset();
 
         await loadClients();
 
     } catch (error) {
         console.error("Ошибка создания клиента:", error);
-        alert("Не удалось добавить клиента");
+        if (![422, 404, 500].includes(error.status)) {
+            alert("Не удалось добавить клиента");
+        }
     }
 });
 
