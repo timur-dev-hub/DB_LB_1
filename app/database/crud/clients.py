@@ -43,7 +43,6 @@ async def get_clients_with_subscriptions(
             Subscription,
             Subscription.client_id == Client.id
         )
-        .group_by(Client.id, Subscription.id)
     )
 
     result = await session.execute(stmt)

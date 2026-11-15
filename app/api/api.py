@@ -33,7 +33,7 @@ async def clients_get(session: AsyncSession = Depends(get_db)):
 
 
 @router.post("/clients", status_code=status.HTTP_201_CREATED)
-async def get_client(
+async def create_client(
         client_data: ClientCreate,
         session: AsyncSession = Depends(get_db)
 ):
